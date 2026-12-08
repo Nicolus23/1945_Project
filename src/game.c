@@ -1,0 +1,80 @@
+#include "game.h"
+#include "scene.h"
+#include "graphics.h"
+#include "player.h"
+#include "bullet.h"
+#include "map.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include "bullet_manager.h"
+#include "enemy_manager.h"
+#include "update_manager.h"
+#include "physic_manager.h"
+#include "draw_manager.h"
+#include "UI.h"
+#include <stdbool.h>
+
+const int16_t SCREEN_WIDTH = 640;
+const int16_t SCREEN_HEIGHT = 480;
+const int16_t SCREEN_CENTER_WIDTH = 320;
+const int16_t SCREEN_CENTER_HEIGHT = 240; 
+bool quit_requested = false;
+Texture2D atlas; 
+
+char title_buffer[100];
+//player_t player;
+map_t map;
+
+void game_init()
+{
+    
+    InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "1945");  
+    const char* appDir = GetApplicationDirectory();   
+    TraceLog(LOG_INFO, "App directory %s", appDir);
+    ChangeDirectory(appDir);
+    validateTexture(&atlas, "resources/1945_atlas.png");
+    map_init(&map);
+    
+    update_manager_init();
+    physic_manager_init();
+    draw_manager_init();
+    
+    //player_init(&player);
+    bullet_manager_init();
+    enemy_manager_init();
+
+    scene_manager_init();
+    scene_manager_change(scene_title);
+
+    SetTargetFPS(60);               
+}
+void game_loop()
+{
+    while (!WindowShouldClose() && !quit_requested)
+    {
+        sprintf(title_buffer, "FPS: %d", GetFPS());
+        SetWindowTitle(title_buffer);
+        
+        map_update(&map);
+        scene_manager_update();
+        // update_manager_update();
+        // physic_manager_check_collisions();
+        
+        // enemy_manager_update();
+
+        BeginDrawing();
+
+            ClearBackground(BLUE);
+            map_draw(&map, &atlas);
+            
+            // draw_manager_draw();
+            //UI
+            // ui_game_scene_draw(&player);
+            scene_manager_draw();
+        EndDrawing();
+    }
+    // scene_manager_exit();
+    map_destroy(&map);
+    CloseWindow();  
+}
+

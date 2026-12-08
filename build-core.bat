@@ -1,0 +1,1 @@
+clang -I .\include -o .\bin\1945.exe .\src\*.c -L lib -l raylibdll -l aiv-collections
