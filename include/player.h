@@ -12,14 +12,19 @@ typedef struct player
     Vector2 position;
     Vector2 direction;
     Vector2 velocity;
+    float max_energy;
     float energy;
     float speed;
     float player_sheet_vertical_offset;
+    float invincibility_duration;
+    float invincibility_counter;
     int8_t life_max;
     int8_t life_count;
     int8_t current_frame;
     int8_t frames_counter;
     int8_t frames_speed; //How many frames i want to show in a second   
+    bool is_invincible;
+    bool is_dead;
 } player_t;
 
 void player_init(player_t* player);
@@ -29,10 +34,13 @@ void player_move(player_t* player);
 void player_update(player_t* player);
 void player_update_callback(void* self);
 void check_bounds(player_t* player);
-void player_on_collide(void *self, void *other, collider_channel_t other_type);
+void player_on_collide(player_t* player, void* other, collider_channel_t other_type);
+void player_on_collide_callback(void* self, void* other, collider_channel_t other_type);
 void shoot(player_t* player);
 void player_draw(player_t* player);
 void player_draw_callback(void* self);
+void player_take_dmg(player_t* player, float amount);
+void player_check_invincibility(player_t* player);
 
 
 #endif //PLAYER

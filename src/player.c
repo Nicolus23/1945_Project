@@ -8,13 +8,16 @@
 #include "physic_manager.h"
 #include "draw_manager.h"
 
+#define BLINK_INTERVAL 0.1f
+
 void player_init(player_t* player)
 {
     player->frame_rec = (Rectangle){303.0f, 104.0f, 63.0f, 63.0f};
     player->position = (Vector2){SCREEN_CENTER_WIDTH - (player->frame_rec.width * 0.5f), SCREEN_HEIGHT * 0.7f};
     player->direction = (Vector2){0};
     player->velocity = (Vector2){0};
-    player->energy = 100.0f;
+    player->max_energy = 100.0f;
+    player->energy = player->max_energy;
     player->speed = 300.0f;
     player->player_sheet_vertical_offset = 66.0f;
     player->life_max = 3;
@@ -26,8 +29,12 @@ void player_init(player_t* player)
     player->collider.collision_mask = enemy_bullet_channel;
     player->collider.position = &player->position;
     player->collider.size = (Vector2){player->frame_rec.width, player->frame_rec.height};
+    player->is_invincible = false;
+    player->invincibility_duration = 3.0f;
+    player->invincibility_counter = player->invincibility_duration;
+    player->is_dead = false;
     update_manager_add(player, player_update_callback);
-    physic_manager_add(player, player->collider, player_on_collide);
+    physic_manager_add(player, player->collider, player_on_collide_callback);
     draw_manager_add(player, player_draw_callback);
 }
 
@@ -47,6 +54,7 @@ void player_update(player_t* player)
     player_input(player);
     player_move(player);
     check_bounds(player);
+    player_check_invincibility(player);
 }
 
 void player_update_callback(void* self)
@@ -105,9 +113,23 @@ void check_bounds(player_t* player)
     }
 }
 
-void player_on_collide(void* self, void* other, collider_channel_t other_type)
+void player_on_collide(player_t* player, void* other, collider_channel_t other_type)
 {
+    switch (other_type)
+    {
+        case enemy_bullet_channel:
+            if(player->is_invincible || player->is_dead) return;
+            player_take_dmg(player, 25.0f);
+            break;
+        
+        default:
+            break;
+    }
+}
 
+void player_on_collide_callback(void* self, void* other, collider_channel_t other_type)
+{
+    player_on_collide((player_t*)self, other, other_type);    
 }
 
 void shoot(player_t* player)
@@ -121,6 +143,12 @@ void shoot(player_t* player)
 
 void player_draw(player_t* player)
 {
+    if (player->is_invincible)
+    {
+        int phase = (int)(player->invincibility_counter / BLINK_INTERVAL);
+        if ((phase % 2) == 0) return;
+    }
+    
     DrawTextureRec(atlas, player->frame_rec, player->position, WHITE);
 }
 
@@ -129,4 +157,34 @@ void player_draw_callback(void *self)
     player_draw((player_t*)self);
 }
 
+void player_take_dmg(player_t* player, float amount)
+{   
+    if(player->is_dead) return;
+    player->energy -= amount;
+    if (player->energy > 0) return;
 
+    player->energy = 0.0f;
+    player->life_count--;
+    if (player->life_count <= 0)
+    {
+        // Death
+        player->life_count = 0;
+        player->is_dead = true;
+    }
+    else
+    {
+        player->energy = player->max_energy;
+        player->is_invincible = true;
+    }
+}
+
+void player_check_invincibility(player_t* player)
+{
+    if (!player->is_invincible) return;
+    player->invincibility_counter -= GetFrameTime();
+    if (player->invincibility_counter <= 0.0f)
+    {
+        player->is_invincible = false;
+        player->invincibility_counter = player->invincibility_duration;
+    }
+}

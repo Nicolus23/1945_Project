@@ -2,11 +2,15 @@
 #include "game.h"
 #include "score.h"
 #include "raylib.h"
+#include "raymath.h"
 void ui_game_scene_draw(player_t* player)
 {
     DrawRectangle(0, 400, SCREEN_WIDTH, 80, DARKGRAY);
+    //Progress bar
     DrawTextureRec(atlas, (Rectangle){372.0f, 211.0f, 130.0f, 14.0f}, (Vector2){SCREEN_WIDTH * 0.03f, SCREEN_HEIGHT * 0.93f}, WHITE);
-    DrawRectangle((SCREEN_WIDTH * 0.03f) + 2.0f, (SCREEN_HEIGHT * 0.93f) + 2.0f, 127.0f, 11.0f, GREEN);
+    float ratio = player->energy / player->max_energy;
+    ratio = Clamp(ratio, 0.0f, 1.0f);
+    DrawRectangle((SCREEN_WIDTH * 0.03f) + 2.0f, (SCREEN_HEIGHT * 0.93f) + 2.0f, (int)(127.0f * ratio), 11.0f, GREEN);
     //Lives
     for (size_t i = 0; i < player->life_count; i++)
     {

@@ -113,7 +113,7 @@ void map_draw(map_t* map, Texture2D* atlas)
     }
     
 }
-void map_destroy(map_t* map)
+void map_destroy(map_t* map)//
 {
     free(map->tiles_head);
     free(map->tiles_tail);
