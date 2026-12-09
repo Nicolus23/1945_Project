@@ -3,7 +3,7 @@
 #include <stdbool.h>
 typedef enum scene_id
 {
-    scene_title, scene_game, scene_LAST
+    scene_title, scene_game, scene_game_over, scene_LAST
 }scene_id_t;
 
 typedef void(*scene_start_function)();

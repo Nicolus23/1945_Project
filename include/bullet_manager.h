@@ -2,7 +2,7 @@
 #define BULLET_MANAGER
 #include "bullet.h"
 
-#define POOL_SIZE 30
+#define POOL_SIZE 100
 
 void bullet_manager_init();
 bullet_t* bullet_manager_get(bullet_type_t type);

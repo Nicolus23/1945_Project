@@ -143,6 +143,7 @@ void shoot(player_t* player)
 
 void player_draw(player_t* player)
 {
+    if(player->is_dead) return;
     if (player->is_invincible)
     {
         int phase = (int)(player->invincibility_counter / BLINK_INTERVAL);
@@ -159,17 +160,18 @@ void player_draw_callback(void *self)
 
 void player_take_dmg(player_t* player, float amount)
 {   
-    if(player->is_dead) return;
+    // if(player->is_dead) return;
     player->energy -= amount;
     if (player->energy > 0) return;
-
-    player->energy = 0.0f;
     player->life_count--;
+
+    // player->energy = 0.0f;
     if (player->life_count <= 0)
     {
         // Death
         player->life_count = 0;
         player->is_dead = true;
+        
     }
     else
     {

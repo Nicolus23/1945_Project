@@ -23,6 +23,7 @@ typedef struct enemy
     float speed;
     float energy;
     float next_shoot;
+    float fire_rate;
     bool is_active;
     bool hit;
 } enemy_t;
@@ -37,4 +38,5 @@ void enemy_on_collide(enemy_t* self, void* other, collider_channel_t other_type)
 void enemy_on_collide_callback(void* self, void* other, collider_channel_t other_type);
 void enemy_on_die_(enemy_t* self);
 void enemy_on_die_callback(void* self);
+void enemy_check_shoot(enemy_t* enemy);
 #endif //ENEMY

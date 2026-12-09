@@ -13,7 +13,7 @@
 #include "draw_manager.h"
 #include "UI.h"
 #include <stdbool.h>
-
+#include "random.h"
 const int16_t SCREEN_WIDTH = 640;
 const int16_t SCREEN_HEIGHT = 480;
 const int16_t SCREEN_CENTER_WIDTH = 320;
@@ -33,6 +33,7 @@ void game_init()
     TraceLog(LOG_INFO, "App directory %s", appDir);
     ChangeDirectory(appDir);
     validateTexture(&atlas, "resources/1945_atlas.png");
+    random_init();
     map_init(&map);
     
     update_manager_init();

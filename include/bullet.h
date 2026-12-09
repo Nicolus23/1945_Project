@@ -5,7 +5,7 @@
 
 typedef enum bullet_type
 {
-    bullet_standard, bullet_double, bullet_enemy, bullet_LAST
+    bullet_standard, bullet_double, bullet_enemy, bullet_enemy_double, bullet_LAST
 }bullet_type_t;
 
 typedef struct bullet

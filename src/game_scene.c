@@ -6,9 +6,25 @@
 #include "draw_manager.h"
 #include "enemy_manager.h"
 #include "UI.h"
+
 player_t player;
+#define GAME_OVER_DELAY 3.0f
+static float game_over_delay_counter;
+static void check_player(player_t* player)
+{
+    if (player->is_dead)
+    {
+        game_over_delay_counter += GetFrameTime();
+        if (game_over_delay_counter >= GAME_OVER_DELAY)
+        {
+            scene_manager_change(scene_game_over);
+        }
+    }
+}
+
 static void start()
 {
+    game_over_delay_counter = 0.0f;
     score_reset();
     player_init(&player);
     enemy_manager_reset();
@@ -18,7 +34,9 @@ static void update()
 {
     update_manager_update();
     physic_manager_check_collisions();
+    check_player(&player);
     enemy_manager_update();
+
 }
 
 static void draw()
@@ -36,3 +54,4 @@ scene_t game_scene_create()
 {
     return (scene_t){start, update, draw, exit};
 }
+
