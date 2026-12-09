@@ -46,7 +46,7 @@ static enemy_t* enemy_create(enemy_type_t type)
             enemy->position = (Vector2){0};
             enemy->direction = (Vector2){0};
             enemy->velocity = (Vector2){0};
-            enemy->speed = 200.0f;
+            enemy->speed = 150.0f;
             enemy->energy = 10.0f;
             enemy->next_shoot = 0.0f;
             enemy->points = 100;
@@ -92,6 +92,7 @@ static enemy_t* enemy_create(enemy_type_t type)
         default:
             break;
     }
+    enemy->idle_frame = enemy->frame_rec;
     return enemy;
 }
 
@@ -129,21 +130,22 @@ void enemy_manager_update()
     next_spawn -= GetFrameTime();
     if (next_spawn <= 0)
     {
-        next_spawn = random_float_range(1.0f, 3.0f);
+        enemy_manager_reset();
         enemy_t* enemy = enemy_manager_get(GetRandomValue(0, 1));
     }
 }
 
 void enemy_manager_restore(enemy_t* enemy)
 {
+    if (!enemy->is_active) return;
+    enemy->is_active = false;
     update_manager_remove(enemy);
     physic_manager_remove(enemy);
     draw_manager_remove(enemy);
-    enemy->is_active = false;
     aiv_list_add(&enemy_pools[(int)enemy->type],enemy);
 }
 
 void enemy_manager_reset()
 {
-    next_spawn = GetRandomValue(1, 3);
+    next_spawn = random_float_range(1.0f, 3.0f);
 }

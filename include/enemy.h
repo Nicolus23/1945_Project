@@ -15,6 +15,7 @@ typedef struct enemy
     animator_t animator;
     collider_t collider;
     Rectangle frame_rec;
+    Rectangle idle_frame;
     Vector2 position;
     Vector2 direction;
     Vector2 velocity;

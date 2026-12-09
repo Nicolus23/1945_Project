@@ -10,44 +10,38 @@ void enemy_reset(enemy_t* enemy)
 {
     enemy->position = (Vector2){GetRandomValue(0, SCREEN_WIDTH - enemy->frame_rec.width), -enemy->frame_rec.height};
     enemy->hit = false;
-
     switch (enemy->type)
     {
         case enemy_standard:
-            enemy->energy = 10;
-            enemy->next_shoot = random_float_range(1.0f , 2.5f);
-            break;
+        enemy->direction = (Vector2){0.0f, 1.0f};
+        enemy->energy = 10;
+        enemy->next_shoot = random_float_range(1.0f , 2.5f);
+        break;
         
         case enemy_double_fire:
-            enemy->energy = 10;
-            enemy->next_shoot = enemy->fire_rate;
-            break;
+        enemy->direction = (Vector2){0.0f, 1.0f};
+        enemy->energy = 10;
+        enemy->next_shoot = enemy->fire_rate;
+        break;
         default:
-            break;
+        break;
     }
-
+    enemy->velocity = Vector2Scale(enemy->direction, enemy->speed); 
+    enemy->animator.can_play = false;
+    enemy->animator.currentFrame = 0;
+    enemy->animator.framesCounter = 0;
+    enemy->frame_rec = enemy->idle_frame;
 }
 
 void enemy_update(enemy_t* enemy)
 {
-    switch (enemy->type)
-    {
-        case enemy_standard:
-            enemy->direction = (Vector2){0.0f, 1.0f};
-            enemy->velocity = Vector2Scale(enemy->direction, enemy->speed);    
-            enemy->position = Vector2Add(enemy->position, Vector2Scale(enemy->velocity, GetFrameTime()));
-            break;
-        case enemy_double_fire:
-            enemy->direction = (Vector2){0.0f, 1.0f};
-            enemy->velocity = Vector2Scale(enemy->direction, enemy->speed);    
-            enemy->position = Vector2Add(enemy->position, Vector2Scale(enemy->velocity, GetFrameTime()));
-            break;
-        default:
-            break;
-    }
-    if (enemy->position.y >= SCREEN_HEIGHT)
+    
+    
+    enemy->position = Vector2Add(enemy->position, Vector2Scale(enemy->velocity, GetFrameTime()));
+    if (enemy->position.y >= SCREEN_HEIGHT || enemy->position.x + enemy->frame_rec.width < 0 || enemy->position.x >= SCREEN_WIDTH)
     {
         enemy_manager_restore(enemy);
+        return;
     }
     else
     {
@@ -104,6 +98,8 @@ void enemy_shoot(enemy_t* enemy)
 void enemy_on_collide(enemy_t* self, void* other, collider_channel_t other_type)
 {
     // self->animator.can_play = true;
+    if(self->hit) return;
+    if(self->position.y <= 0) return;
     self->hit = true;
     if (!self->animator.can_play)
     {

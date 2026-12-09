@@ -14,7 +14,7 @@ void bullet_update(bullet_t* bullet)
 {
     Vector2 v = Vector2Scale(bullet->velocity, GetFrameTime()); 
     bullet->position = Vector2Add(bullet->position, v);
-    if (bullet->hit || bullet->position.y < -bullet->frame_rec.height || bullet->position.y >= SCREEN_HEIGHT || bullet->position.x < -bullet->frame_rec.width || bullet->position.x >= SCREEN_WIDTH)
+    if (bullet->hit || bullet->position.y < 0.0f || bullet->position.y >= SCREEN_HEIGHT || bullet->position.x < -bullet->frame_rec.width || bullet->position.x >= SCREEN_WIDTH)
     {
         bullet_manager_restore(bullet);
         return;

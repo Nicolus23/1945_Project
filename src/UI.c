@@ -3,6 +3,8 @@
 #include "score.h"
 #include "raylib.h"
 #include "raymath.h"
+
+#define BLINK_INTERVAL_SPEED_BOOST_TEXT 0.1f
 void ui_game_scene_draw(player_t* player)
 {
     DrawRectangle(0, 400, SCREEN_WIDTH, 80, DARKGRAY);
@@ -21,7 +23,19 @@ void ui_game_scene_draw(player_t* player)
     //Score
     DrawTextureRec(atlas, (Rectangle){574.0f, 160.0f, 60.0f, 14.0f}, (Vector2){SCREEN_WIDTH * 0.3f, SCREEN_HEIGHT * 0.87f}, WHITE);
     DrawText(TextFormat("%d", score_get()), SCREEN_WIDTH * 0.3f, SCREEN_HEIGHT * 0.9f, 20, YELLOW);
+    //Perk
+    if (player->is_speed_boost)
+    {
+        const char* text = "SPEED BOOST";
+        int font_size = 20;
+        int text_width = MeasureText(text, font_size);
 
+        int phase = (int)(player->speed_boost_timer / BLINK_INTERVAL_SPEED_BOOST_TEXT);
+        if ((phase % 2) == 0) return;
+
+        DrawText(text, (SCREEN_WIDTH - text_width) / 2, 400 - font_size - 10, font_size, YELLOW);
+    }
+    
 }
 
 

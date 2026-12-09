@@ -3,6 +3,7 @@
 #include "raylib.h"
 #include "stdint.h"
 #include "collider_config.h"
+#include "perk.h"
 #define MAX_PLAYER_BULLETS 100
 
 typedef struct player
@@ -18,6 +19,10 @@ typedef struct player
     float player_sheet_vertical_offset;
     float invincibility_duration;
     float invincibility_counter;
+    float speed_boost_timer;
+    float speed_boost_duration;
+    float vshape_firing_boost_timer;
+    float vshape_firing_boost_duration;
     int8_t life_max;
     int8_t life_count;
     int8_t current_frame;
@@ -25,6 +30,8 @@ typedef struct player
     int8_t frames_speed; //How many frames i want to show in a second   
     bool is_invincible;
     bool is_dead;
+    bool is_speed_boost;
+    bool is_vshape_firing_boost;
 } player_t;
 
 void player_init(player_t* player);
@@ -41,6 +48,9 @@ void player_draw(player_t* player);
 void player_draw_callback(void* self);
 void player_take_dmg(player_t* player, float amount);
 void player_check_invincibility(player_t* player);
+void player_apply_perk(player_t* player, perk_type_t type);
+void player_check_speed_boost(player_t* player);
+void player_check_vshape_firing_boost(player_t* player);
 
 
 #endif //PLAYER

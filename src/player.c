@@ -8,6 +8,8 @@
 #include "physic_manager.h"
 #include "draw_manager.h"
 
+
+
 #define BLINK_INTERVAL 0.1f
 
 void player_init(player_t* player)
@@ -26,13 +28,19 @@ void player_init(player_t* player)
     player->frames_counter = 0;
     player->frames_speed = 3;
     player->collider.type = player_channel;
-    player->collider.collision_mask = enemy_bullet_channel;
+    player->collider.collision_mask = enemy_bullet_channel | perk_channel;
     player->collider.position = &player->position;
     player->collider.size = (Vector2){player->frame_rec.width, player->frame_rec.height};
     player->is_invincible = false;
     player->invincibility_duration = 3.0f;
     player->invincibility_counter = player->invincibility_duration;
     player->is_dead = false;
+    player->is_speed_boost = false;
+    player->is_vshape_firing_boost = false;
+    player->speed_boost_timer = 0.0f;
+    player->speed_boost_duration = 10.0f;
+    player->vshape_firing_boost_timer = 0.0f;
+    player->vshape_firing_boost_duration = 5.0f;
     update_manager_add(player, player_update_callback);
     physic_manager_add(player, player->collider, player_on_collide_callback);
     draw_manager_add(player, player_draw_callback);
@@ -50,11 +58,15 @@ void update_animation(player_t* player)
 }
 void player_update(player_t* player)
 {
+    if (player->is_dead) return;
+    
     update_animation(player);
     player_input(player);
     player_move(player);
     check_bounds(player);
     player_check_invincibility(player);
+    player_check_speed_boost(player);
+    player_check_vshape_firing_boost(player);
 }
 
 void player_update_callback(void* self)
@@ -115,13 +127,21 @@ void check_bounds(player_t* player)
 
 void player_on_collide(player_t* player, void* other, collider_channel_t other_type)
 {
+    
     switch (other_type)
     {
         case enemy_bullet_channel:
             if(player->is_invincible || player->is_dead) return;
-            player_take_dmg(player, 25.0f);
+            float amount = ((bullet_t*)other)->damage;
+            player_take_dmg(player, amount);
             break;
-        
+        case perk_channel:
+            if(player->is_dead) return;
+            perk_t* perk = (perk_t*)other;
+            if(perk->picked) return;
+            perk->picked = true;
+            player_apply_perk(player, perk->type);
+            break;
         default:
             break;
     }
@@ -134,7 +154,26 @@ void player_on_collide_callback(void* self, void* other, collider_channel_t othe
 
 void shoot(player_t* player)
 {
-    bullet_t* bullet = bullet_manager_get(bullet_standard);
+    bullet_t* bullet;
+    if (player->is_vshape_firing_boost)
+    {
+        Vector2 dir = {-1.0f, -1.0f};
+        dir = Vector2Normalize(dir);
+        bullet = bullet_manager_get(bullet_standard);
+        if (bullet)
+        {
+            bullet_shoot(bullet, (Vector2){player->position.x + (player->frame_rec.width * 0.28f), player->position.y - 15}, dir);
+        }
+        bullet = bullet_manager_get(bullet_standard);
+        dir = (Vector2){1.0f, -1.0f};
+        dir = Vector2Normalize(dir);
+        if (bullet)
+        {
+            bullet_shoot(bullet, (Vector2){player->position.x + (player->frame_rec.width * 0.28f), player->position.y - 15}, dir);
+        }
+    }
+    
+    bullet = bullet_manager_get(bullet_standard);
     if (bullet)
     {
         bullet_shoot(bullet, (Vector2){player->position.x + (player->frame_rec.width * 0.28f), player->position.y - 15}, (Vector2){0.0f, -1.0f});
@@ -188,5 +227,53 @@ void player_check_invincibility(player_t* player)
     {
         player->is_invincible = false;
         player->invincibility_counter = player->invincibility_duration;
+    }
+}
+
+
+void player_apply_perk(player_t* player, perk_type_t type)
+{
+    switch (type)
+    {
+        case perk_life_bonus:
+            if (player->life_count < player->life_max) player->life_count++;
+            break;
+        case perk_speed:
+            if (!player->is_speed_boost)              
+            {
+                player->is_speed_boost = true;
+                player->speed += 200.0f;
+            }
+            player->speed_boost_timer = 0.0f;         
+            break;
+        case perk_vshape_firing:
+            player->is_vshape_firing_boost = true;
+            player->vshape_firing_boost_timer = 0.0f;
+            break;
+        default:
+            break;
+    }
+}
+
+void player_check_speed_boost(player_t* player)
+{
+    if (!player->is_speed_boost) return;
+    player->speed_boost_timer += GetFrameTime();
+    if (player->speed_boost_timer >= player->speed_boost_duration)
+    {
+        player->is_speed_boost = false;
+        player->speed -= 200.0f;
+        player->speed_boost_timer = 0.0f;
+    }
+}
+
+void player_check_vshape_firing_boost(player_t* player)
+{
+    if(!player->is_vshape_firing_boost) return;
+    player->vshape_firing_boost_timer += GetFrameTime();
+    if (player->vshape_firing_boost_timer >= player->vshape_firing_boost_duration)
+    {
+        player->is_vshape_firing_boost = false;
+        player->vshape_firing_boost_timer = 0.0f;
     }
 }

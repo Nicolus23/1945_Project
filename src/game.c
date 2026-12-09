@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include "bullet_manager.h"
 #include "enemy_manager.h"
+#include "perk_manager.h"
 #include "update_manager.h"
 #include "physic_manager.h"
 #include "draw_manager.h"
@@ -20,6 +21,7 @@ const int16_t SCREEN_CENTER_WIDTH = 320;
 const int16_t SCREEN_CENTER_HEIGHT = 240; 
 bool quit_requested = false;
 Texture2D atlas; 
+Texture2D atlas_perk;
 
 char title_buffer[100];
 //player_t player;
@@ -33,6 +35,7 @@ void game_init()
     TraceLog(LOG_INFO, "App directory %s", appDir);
     ChangeDirectory(appDir);
     validateTexture(&atlas, "resources/1945_atlas.png");
+    validateTexture(&atlas_perk, "resources/perks_strip.png");
     random_init();
     map_init(&map);
     
@@ -43,6 +46,7 @@ void game_init()
     //player_init(&player);
     bullet_manager_init();
     enemy_manager_init();
+    perk_manager_init();
 
     scene_manager_init();
     scene_manager_change(scene_title);

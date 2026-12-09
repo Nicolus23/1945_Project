@@ -14,8 +14,7 @@ static bullet_t* bullet_create(bullet_type_t type)
     bullet->type = type;
     bullet->is_active = false;
     bullet->hit = false;
-    bullet->collider.position = &bullet->position;
-    bullet->collider.size = (Vector2){bullet->frame_rec.width, bullet->frame_rec.height};
+    
     switch (bullet->type)
     {
         case bullet_standard:
@@ -40,7 +39,7 @@ static bullet_t* bullet_create(bullet_type_t type)
             bullet->frame_rec = (Rectangle){70.0f, 202.0f, 32.0f, 32.0f};
             bullet->position = (Vector2){0};
             bullet->velocity = (Vector2){0};
-            bullet->damage = 2;
+            bullet->damage = 10;
             bullet->speed = 500.0f;
             bullet->collider.type = enemy_bullet_channel;
             bullet->collider.collision_mask = player_channel;
@@ -52,11 +51,13 @@ static bullet_t* bullet_create(bullet_type_t type)
             bullet->damage = 2;
             bullet->speed = 500.0f;
             bullet->collider.type = enemy_bullet_channel;
-            bullet->collider.collision_mask = player_bullet_channel;
+            bullet->collider.collision_mask = player_channel;
             break;
         default:
             break;
     }
+    bullet->collider.position = &bullet->position;
+    bullet->collider.size = (Vector2){bullet->frame_rec.width, bullet->frame_rec.height};
     return bullet;
 }
 
@@ -90,10 +91,11 @@ bullet_t* bullet_manager_get(bullet_type_t type)
 
 void bullet_manager_restore(bullet_t* bullet)
 {
+    if (!bullet->is_active) return;
+    bullet->is_active = false;
     update_manager_remove(bullet);
     physic_manager_remove(bullet);
     draw_manager_remove(bullet);
-    bullet->is_active = false;
     aiv_list_add(&bullet_pools[bullet->type], bullet); 
 }
 

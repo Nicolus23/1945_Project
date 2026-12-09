@@ -5,7 +5,7 @@
 #include <stdbool.h>
 typedef enum collider_channel
 {
-    player_channel = 1, player_bullet_channel = 2, enemy_channel = 4, enemy_bullet_channel = 8 
+    player_channel = 1, player_bullet_channel = 2, enemy_channel = 4, enemy_bullet_channel = 8, perk_channel = 16
 }collider_channel_t;
 
 typedef struct collider

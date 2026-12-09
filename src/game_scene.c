@@ -5,6 +5,8 @@
 #include "physic_manager.h"
 #include "draw_manager.h"
 #include "enemy_manager.h"
+#include "bullet_manager.h"
+#include "perk_manager.h"
 #include "UI.h"
 
 player_t player;
@@ -28,6 +30,7 @@ static void start()
     score_reset();
     player_init(&player);
     enemy_manager_reset();
+    perk_manager_reset();
 }
 
 static void update()
@@ -36,13 +39,14 @@ static void update()
     physic_manager_check_collisions();
     check_player(&player);
     enemy_manager_update();
-
+    perk_manager_update();
 }
 
 static void draw()
 {
     draw_manager_draw();
     ui_game_scene_draw(&player);
+
 }
 
 static void exit()
