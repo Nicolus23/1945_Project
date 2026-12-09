@@ -7,7 +7,7 @@
 
 typedef enum enemy_type
 {
-    enemy_standard, enemy_double_fire, enemy_diagonal_double_fire, enemy_zig_zag, enemy_kamikaze, enemy_LAST
+    enemy_standard, enemy_double_fire, enemy_kamikaze, enemy_LAST
 }enemy_type_t;
 
 typedef struct enemy
@@ -21,12 +21,18 @@ typedef struct enemy
     Vector2 velocity;
     enemy_type_t type;
     uint32_t points;
+    float trigger_distance;
+    float dive_speed;
+    float contact_damage;
     float speed;
     float energy;
     float next_shoot;
     float fire_rate;
+    float rotation;
     bool is_active;
     bool hit;
+    bool is_diving;
+    bool hurt_player;
 } enemy_t;
 
 void enemy_reset(enemy_t* enemy);
@@ -40,4 +46,5 @@ void enemy_on_collide_callback(void* self, void* other, collider_channel_t other
 void enemy_on_die_(enemy_t* self);
 void enemy_on_die_callback(void* self);
 void enemy_check_shoot(enemy_t* enemy);
+void enemy_set_target(Vector2* position, Vector2 size);
 #endif //ENEMY

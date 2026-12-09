@@ -8,7 +8,7 @@
 #include "bullet_manager.h"
 #include "perk_manager.h"
 #include "UI.h"
-
+#include "enemy.h"
 player_t player;
 #define GAME_OVER_DELAY 3.0f
 static float game_over_delay_counter;
@@ -29,6 +29,7 @@ static void start()
     game_over_delay_counter = 0.0f;
     score_reset();
     player_init(&player);
+    enemy_set_target(&player.position, (Vector2){player.frame_rec.width, player.frame_rec.height});
     enemy_manager_reset();
     perk_manager_reset();
 }

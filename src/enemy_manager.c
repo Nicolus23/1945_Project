@@ -15,7 +15,7 @@ static enemy_t* enemy_create(enemy_type_t type)
     enemy->is_active = false;
     enemy->hit = false;
     enemy->collider.type = enemy_channel;
-    enemy->collider.collision_mask = player_bullet_channel;
+    enemy->collider.collision_mask = player_bullet_channel | player_channel;
     enemy->collider.position = &enemy->position;
     enemy->animator.atlas_base = (Vector2){70.0f, 169.0f};
     enemy->animator.atlas_offset = (Vector2){33.0f, 0.0f};
@@ -26,7 +26,12 @@ static enemy_t* enemy_create(enemy_type_t type)
     enemy->animator.framesSpeed = 6;
     enemy->animator.on_end = enemy_on_die_callback; 
     enemy->animator.self = enemy;
-    
+    enemy->trigger_distance = 250.0f;
+    enemy->dive_speed = 300.0f;
+    enemy->contact_damage = 25.0f;
+    enemy->is_diving = false;
+    enemy->hurt_player = true;
+    enemy->rotation = 0.0f;
     switch (enemy->type)
     {
         case enemy_standard:
@@ -53,36 +58,12 @@ static enemy_t* enemy_create(enemy_type_t type)
             enemy->fire_rate = 0.2f;
             enemy->collider.size = (Vector2){enemy->frame_rec.width, enemy->frame_rec.height};
             break;
-        case enemy_diagonal_double_fire:
-            enemy->frame_rec = (Rectangle){4.0f, 70.0f, 32.0f, 32.0f};
-            enemy->position = (Vector2){0};
-            enemy->direction = (Vector2){0};
-            enemy->velocity = (Vector2){0};
-            enemy->speed = 50.0f;
-            enemy->energy = 10.0f;
-            enemy->next_shoot = 0.0f;         
-            enemy->points = 50;
-            enemy->fire_rate = 0.0f;
-            enemy->collider.size = (Vector2){enemy->frame_rec.width, enemy->frame_rec.height};
-            break;
-        case enemy_zig_zag:
-            enemy->frame_rec = (Rectangle){4.0f, 103.0f, 32.0f, 32.0f};
-            enemy->position = (Vector2){0};
-            enemy->direction = (Vector2){0};
-            enemy->velocity = (Vector2){0};
-            enemy->speed = 50.0f;
-            enemy->energy = 10.0f;
-            enemy->next_shoot = 0.0f;
-            enemy->points = 50;
-            enemy->fire_rate = 0.0f;
-            enemy->collider.size = (Vector2){enemy->frame_rec.width, enemy->frame_rec.height};
-            break;
         case enemy_kamikaze:
             enemy->frame_rec = (Rectangle){4.0f, 136.0f, 32.0f, 32.0f};
             enemy->position = (Vector2){0};
             enemy->direction = (Vector2){0};
             enemy->velocity = (Vector2){0};
-            enemy->speed = 50.0f;
+            enemy->speed = 80.0f;
             enemy->energy = 10.0f;
             enemy->next_shoot = 0.0f;
             enemy->points = 50;
@@ -131,7 +112,7 @@ void enemy_manager_update()
     if (next_spawn <= 0)
     {
         enemy_manager_reset();
-        enemy_t* enemy = enemy_manager_get(GetRandomValue(0, 1));
+        enemy_t* enemy = enemy_manager_get(GetRandomValue(0, 2));
     }
 }
 

@@ -7,6 +7,7 @@
 #include "update_manager.h"
 #include "physic_manager.h"
 #include "draw_manager.h"
+#include "enemy.h"
 
 
 
@@ -28,7 +29,7 @@ void player_init(player_t* player)
     player->frames_counter = 0;
     player->frames_speed = 3;
     player->collider.type = player_channel;
-    player->collider.collision_mask = enemy_bullet_channel | perk_channel;
+    player->collider.collision_mask = enemy_bullet_channel | perk_channel | enemy_channel;
     player->collider.position = &player->position;
     player->collider.size = (Vector2){player->frame_rec.width, player->frame_rec.height};
     player->is_invincible = false;
@@ -142,6 +143,12 @@ void player_on_collide(player_t* player, void* other, collider_channel_t other_t
             perk->picked = true;
             player_apply_perk(player, perk->type);
             break;
+        case enemy_channel:
+            if(player->is_invincible || player->is_dead) return;
+            enemy_t* enemy = (enemy_t*)other;
+            if(!enemy->hurt_player || enemy->position.y <= 0.0f) return;
+            enemy->hurt_player = false;
+            player_take_dmg(player, enemy->contact_damage);
         default:
             break;
     }
