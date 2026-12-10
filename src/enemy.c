@@ -5,7 +5,7 @@
 #include "raymath.h"
 #include "score.h"
 #include "random.h"
-
+#include "sound_manager.h"
 static Vector2* target_position = NULL;
 static Vector2 target_size; 
 
@@ -132,7 +132,7 @@ void enemy_shoot(enemy_t* enemy)
 
 void enemy_on_collide(enemy_t* self, void* other, collider_channel_t other_type)
 {
-    TraceLog(LOG_INFO, "enemy tipo %d y=%.0f colpito da canale %d", self->type, self->position.y, other_type);
+    //TraceLog(LOG_INFO, "enemy tipo %d y=%.0f colpito da canale %d", self->type, self->position.y, other_type);
     // self->animator.can_play = true;
     if(self->hit) return;
     if(self->position.y <= 0.0f) return;
@@ -145,6 +145,7 @@ void enemy_on_collide(enemy_t* self, void* other, collider_channel_t other_type)
     if (!self->animator.can_play)
     {
         animation_start(&self->animator, &self->frame_rec);
+        sound_manager_play_sfx(sfx_explosion);
     }
     
 }

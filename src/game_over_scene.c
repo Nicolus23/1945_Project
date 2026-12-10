@@ -2,17 +2,19 @@
 #include "raylib.h"
 #include "game.h"
 #include "score.h"
+#include "sound_manager.h"
 float timer;
 
 static void start()
 {
     timer = 0.0f;
+    sound_manager_play_sfx(sfx_game_over);
 }
 
 static void update()
 {
     timer += GetFrameTime();
-    if (timer >= 3.0f || IsKeyPressed(KEY_ENTER))
+    if (timer >= 3.0f)
     {
         quit_requested = true;
     }

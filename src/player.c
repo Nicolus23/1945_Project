@@ -142,6 +142,7 @@ void player_on_collide(player_t* player, void* other, collider_channel_t other_t
             if(perk->picked) return;
             perk->picked = true;
             player_apply_perk(player, perk->type);
+            sound_manager_play_sfx(sfx_perk);
             break;
         case enemy_channel:
             if(player->is_invincible || player->is_dead) return;
@@ -209,6 +210,7 @@ void player_draw_callback(void *self)
 void player_take_dmg(player_t* player, float amount)
 {   
     // if(player->is_dead) return;
+    sound_manager_play_sfx(sfx_player_hit);
     player->energy -= amount;
     if (player->energy > 0) return;
     player->life_count--;
