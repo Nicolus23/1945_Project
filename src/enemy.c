@@ -152,6 +152,7 @@ void enemy_on_collide(enemy_t* self, void* other, collider_channel_t other_type)
     // self->animator.can_play = true;
     if(self->hit) return;
     if(self->position.y <= 0.0f) return;
+    if (other_type == player_bullet_channel && ((bullet_t*)other)->hit) return;
     self->hit = true;
     if (other_type == player_bullet_channel)
     {

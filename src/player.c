@@ -133,8 +133,9 @@ void player_on_collide(player_t* player, void* other, collider_channel_t other_t
     {
         case enemy_bullet_channel:
             if(player->is_invincible || player->is_dead) return;
-            float amount = ((bullet_t*)other)->damage;
-            player_take_dmg(player, amount);
+            bullet_t* bullet = (bullet_t*)other;
+            if(bullet->hit) return;
+            player_take_dmg(player, bullet->damage);
             break;
         case perk_channel:
             if(player->is_dead) return;

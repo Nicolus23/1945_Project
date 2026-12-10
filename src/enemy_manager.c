@@ -142,5 +142,5 @@ void enemy_manager_restore(enemy_t* enemy)
 
 void enemy_manager_reset()
 {
-    next_spawn = random_float_range(1.0f, 3.0f);
+    next_spawn = random_float_range(0.5f, 2.0f);
 }
