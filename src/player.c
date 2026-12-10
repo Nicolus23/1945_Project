@@ -42,6 +42,17 @@ void player_init(player_t* player)
     player->speed_boost_duration = 10.0f;
     player->vshape_firing_boost_timer = 0.0f;
     player->vshape_firing_boost_duration = 5.0f;
+    player->explosion_rec = (Rectangle){4.0f, 301.0f, 64.0f, 64.0f};
+    player->animator.atlas_base = (Vector2){player->explosion_rec.x, player->explosion_rec.y};
+    player->animator.atlas_offset = (Vector2){66.0f, 0.0f};
+    player->animator.frames_total = 7;
+    player->animator.framesSpeed = 7;
+    player->animator.currentFrame = 0;
+    player->animator.framesCounter = 0;
+    player->animator.can_play = false;
+    player->animator.on_end = player_on_explosion_end_callback;
+    player->animator.self = player;
+    player->death_handled = false;
     update_manager_add(player, player_update_callback);
     physic_manager_add(player, player->collider, player_on_collide_callback);
     draw_manager_add(player, player_draw_callback);
@@ -59,7 +70,16 @@ void update_animation(player_t* player)
 }
 void player_update(player_t* player)
 {
-    if (player->is_dead) return;
+    if (player->is_dead) 
+    {
+        if (!player->death_handled)
+        {
+            physic_manager_remove(player);
+            player->death_handled = true;
+        }
+        animation_play_oneshot(&player->animator, &player->explosion_rec);
+        return;
+    }
     
     update_animation(player);
     player_input(player);
@@ -193,7 +213,16 @@ void shoot(player_t* player)
 
 void player_draw(player_t* player)
 {
-    if(player->is_dead) return;
+    if(player->is_dead) 
+    {
+        if (player->animator.can_play)    
+        {
+            Vector2 pos = { player->position.x + player->frame_rec.width * 0.5f - player->explosion_rec.width * 0.5f, player->position.y + player->frame_rec.height * 0.5f - player->explosion_rec.height * 0.5f};
+            DrawTextureRec(atlas, player->explosion_rec, pos, WHITE);
+        }
+        return;
+    }
+    
     if (player->is_invincible)
     {
         int phase = (int)(player->invincibility_counter / BLINK_INTERVAL);
@@ -222,6 +251,8 @@ void player_take_dmg(player_t* player, float amount)
         // Death
         player->life_count = 0;
         player->is_dead = true;
+        animation_start(&player->animator, &player->explosion_rec);
+        sound_manager_play_sfx(sfx_explosion);
         
     }
     else
@@ -288,4 +319,8 @@ void player_check_vshape_firing_boost(player_t* player)
         player->is_vshape_firing_boost = false;
         player->vshape_firing_boost_timer = 0.0f;
     }
+}
+void player_on_explosion_end_callback(void* self)
+{
+    
 }

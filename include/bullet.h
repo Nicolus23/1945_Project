@@ -17,6 +17,8 @@ typedef struct bullet
     bullet_type_t type;
     int damage;
     float speed;
+    float rotation;
+    float sprite_facing;
     bool is_active;
     bool hit;
 } bullet_t;

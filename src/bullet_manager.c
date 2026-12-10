@@ -25,6 +25,7 @@ static bullet_t* bullet_create(bullet_type_t type)
             bullet->speed = 500.0f;
             bullet->collider.type = player_bullet_channel;
             bullet->collider.collision_mask = enemy_channel | enemy_bullet_channel;
+            bullet->sprite_facing = -90.0f;
             break;
         case bullet_double:
             bullet->frame_rec = (Rectangle){5.0f, 170.0f, 29.0f, 29.0f};
@@ -34,6 +35,7 @@ static bullet_t* bullet_create(bullet_type_t type)
             bullet->speed = 500.0f;
             bullet->collider.type = player_bullet_channel;
             bullet->collider.collision_mask = enemy_channel | enemy_bullet_channel;
+            bullet->sprite_facing = -90.0f;
             break;
         case bullet_enemy:
             bullet->frame_rec = (Rectangle){70.0f, 202.0f, 32.0f, 32.0f};
@@ -43,6 +45,7 @@ static bullet_t* bullet_create(bullet_type_t type)
             bullet->speed = 500.0f;
             bullet->collider.type = enemy_bullet_channel;
             bullet->collider.collision_mask = player_channel | player_bullet_channel;
+            bullet->sprite_facing = 90.0f;
             break;
         case bullet_enemy_double:
             bullet->frame_rec = (Rectangle){5.0f, 170.0f, 29.0f, 29.0f};
@@ -52,6 +55,7 @@ static bullet_t* bullet_create(bullet_type_t type)
             bullet->speed = 500.0f;
             bullet->collider.type = enemy_bullet_channel;
             bullet->collider.collision_mask = player_channel | player_bullet_channel;
+            bullet->sprite_facing = 90.0f;
             break;
         default:
             break;

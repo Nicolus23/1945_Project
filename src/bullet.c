@@ -6,9 +6,10 @@
 
 void bullet_shoot(bullet_t* bullet, Vector2 shoot_position, Vector2 shoot_direction)
 {
+    Vector2 dir = Vector2Normalize(shoot_direction);
     bullet->position = shoot_position;
-    bullet->velocity = Vector2Scale(Vector2Normalize(shoot_direction), bullet->speed);
-    
+    bullet->velocity = Vector2Scale(dir, bullet->speed);
+    bullet->rotation = atan2f(dir.y, dir.x) * RAD2DEG - bullet->sprite_facing;
 }
 void bullet_update(bullet_t* bullet)
 {
@@ -35,7 +36,12 @@ void bullet_on_collide_callback(void* self, void* other, collider_channel_t othe
 }
 void bullet_draw(bullet_t *bullet)
 {
-    DrawTextureRec(atlas, bullet->frame_rec, bullet->position, WHITE);
+    //DrawTextureRec(atlas, bullet->frame_rec, bullet->position, WHITE);
+    float w = bullet->frame_rec.width;
+    float h = bullet->frame_rec.height;
+
+    Rectangle dest = { bullet->position.x + w * 0.5f, bullet->position.y + h * 0.5f, w, h };
+    DrawTexturePro(atlas, bullet->frame_rec, dest, (Vector2){ w * 0.5f, h * 0.5f }, bullet->rotation, WHITE);
 }
 
 void bullet_draw_callback(void *self)

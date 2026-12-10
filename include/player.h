@@ -4,12 +4,15 @@
 #include "stdint.h"
 #include "collider_config.h"
 #include "perk.h"
+#include "animation.h"
 #define MAX_PLAYER_BULLETS 100
 
 typedef struct player
 {
+    animator_t animator;
     collider_t collider;
     Rectangle frame_rec; 
+    Rectangle explosion_rec;
     Vector2 position;
     Vector2 direction;
     Vector2 velocity;
@@ -32,6 +35,7 @@ typedef struct player
     bool is_dead;
     bool is_speed_boost;
     bool is_vshape_firing_boost;
+    bool death_handled;
 } player_t;
 
 void player_init(player_t* player);
@@ -51,6 +55,6 @@ void player_check_invincibility(player_t* player);
 void player_apply_perk(player_t* player, perk_type_t type);
 void player_check_speed_boost(player_t* player);
 void player_check_vshape_firing_boost(player_t* player);
-
+void player_on_explosion_end_callback(void* self);
 
 #endif //PLAYER
