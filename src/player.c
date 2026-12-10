@@ -8,7 +8,7 @@
 #include "physic_manager.h"
 #include "draw_manager.h"
 #include "enemy.h"
-
+#include "sound_manager.h"
 
 
 #define BLINK_INTERVAL 0.1f
@@ -149,6 +149,7 @@ void player_on_collide(player_t* player, void* other, collider_channel_t other_t
             if(!enemy->hurt_player || enemy->position.y <= 0.0f) return;
             enemy->hurt_player = false;
             player_take_dmg(player, enemy->contact_damage);
+            break;
         default:
             break;
     }
@@ -185,6 +186,7 @@ void shoot(player_t* player)
     {
         bullet_shoot(bullet, (Vector2){player->position.x + (player->frame_rec.width * 0.28f), player->position.y - 15}, (Vector2){0.0f, -1.0f});
     }
+    sound_manager_play_sfx(sfx_shoot);
 }
 
 void player_draw(player_t* player)

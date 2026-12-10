@@ -14,7 +14,7 @@ void physic_manager_add(void* self, collider_t collider, collide_function on_col
 
 void physic_manager_remove(void* self)
 {
-    for (size_t i = aiv_vector_size(&physic_manager_items); i > 0; --i)
+    for (size_t i = 0; i < aiv_vector_size(&physic_manager_items); ++i)
     {
         collidable_t* tmp = (collidable_t*)aiv_vector_at(&physic_manager_items,i);
         if (tmp->self == self)

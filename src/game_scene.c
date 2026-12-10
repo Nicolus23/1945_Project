@@ -9,6 +9,7 @@
 #include "perk_manager.h"
 #include "UI.h"
 #include "enemy.h"
+#include "sound_manager.h"
 player_t player;
 #define GAME_OVER_DELAY 3.0f
 static float game_over_delay_counter;
@@ -32,6 +33,7 @@ static void start()
     enemy_set_target(&player.position, (Vector2){player.frame_rec.width, player.frame_rec.height});
     enemy_manager_reset();
     perk_manager_reset();
+    sound_manager_play_bg_music();
 }
 
 static void update()
@@ -41,6 +43,7 @@ static void update()
     check_player(&player);
     enemy_manager_update();
     perk_manager_update();
+    sound_manager_update();
 }
 
 static void draw()

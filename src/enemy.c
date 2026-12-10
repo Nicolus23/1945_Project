@@ -132,6 +132,7 @@ void enemy_shoot(enemy_t* enemy)
 
 void enemy_on_collide(enemy_t* self, void* other, collider_channel_t other_type)
 {
+    TraceLog(LOG_INFO, "enemy tipo %d y=%.0f colpito da canale %d", self->type, self->position.y, other_type);
     // self->animator.can_play = true;
     if(self->hit) return;
     if(self->position.y <= 0.0f) return;

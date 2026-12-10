@@ -15,6 +15,7 @@
 #include "UI.h"
 #include <stdbool.h>
 #include "random.h"
+#include "sound_manager.h"
 const int16_t SCREEN_WIDTH = 640;
 const int16_t SCREEN_HEIGHT = 480;
 const int16_t SCREEN_CENTER_WIDTH = 320;
@@ -24,7 +25,6 @@ Texture2D atlas;
 Texture2D atlas_perk;
 
 char title_buffer[100];
-//player_t player;
 map_t map;
 
 void game_init()
@@ -36,6 +36,7 @@ void game_init()
     ChangeDirectory(appDir);
     validateTexture(&atlas, "resources/1945_atlas.png");
     validateTexture(&atlas_perk, "resources/perks_strip.png");
+    sound_manager_init();
     random_init();
     map_init(&map);
     
@@ -43,7 +44,6 @@ void game_init()
     physic_manager_init();
     draw_manager_init();
     
-    //player_init(&player);
     bullet_manager_init();
     enemy_manager_init();
     perk_manager_init();
@@ -62,23 +62,19 @@ void game_loop()
         
         map_update(&map);
         scene_manager_update();
-        // update_manager_update();
-        // physic_manager_check_collisions();
         
-        // enemy_manager_update();
 
         BeginDrawing();
 
             ClearBackground(BLUE);
             map_draw(&map, &atlas);
             
-            // draw_manager_draw();
-            //UI
-            // ui_game_scene_draw(&player);
+            
             scene_manager_draw();
         EndDrawing();
     }
     // scene_manager_exit();
+    sound_manager_deinit();
     map_destroy(&map);
     CloseWindow();  
 }
