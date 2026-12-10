@@ -74,8 +74,16 @@ void game_loop()
         EndDrawing();
     }
     // scene_manager_exit();
-    sound_manager_deinit();
+    bullet_manager_destroy();
+    enemy_manager_destroy();
+    perk_manager_destroy();
+    update_manager_destroy();
+    physic_manager_destroy();
+    draw_manager_destroy();
     map_destroy(&map);
+    UnloadTexture(atlas);
+    UnloadTexture(atlas_perk);
+    sound_manager_deinit();
     CloseWindow();  
 }
 

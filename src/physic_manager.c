@@ -55,3 +55,8 @@ void physic_manager_check_collisions()
         }
     }
 }
+
+void physic_manager_destroy()
+{
+    aiv_vector_destroy(&physic_manager_items);
+}

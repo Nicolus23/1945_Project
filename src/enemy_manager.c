@@ -8,6 +8,8 @@
 #include "random.h"
 aiv_list_t enemy_pools[enemy_LAST];
 float next_spawn;
+static enemy_t* all_enemies[enemy_LAST * ENEMY_POOLS_SIZE];
+static size_t all_enemies_count = 0;
 static enemy_t* enemy_create(enemy_type_t type)
 {
     enemy_t* enemy = malloc(sizeof(enemy_t));
@@ -88,6 +90,7 @@ static enemy_t* enemy_create(enemy_type_t type)
             break;
     }
     enemy->idle_frame = enemy->frame_rec;
+    all_enemies[all_enemies_count++] = enemy;
     return enemy;
 }
 
@@ -143,4 +146,14 @@ void enemy_manager_restore(enemy_t* enemy)
 void enemy_manager_reset()
 {
     next_spawn = random_float_range(0.5f, 2.0f);
+}
+
+void enemy_manager_destroy()
+{
+    for (size_t i = 0; i < all_enemies_count; ++i)
+        free(all_enemies[i]);
+    all_enemies_count = 0;
+
+    for (size_t i = 0; i < enemy_LAST; ++i)
+        aiv_list_destroy(&enemy_pools[i]);
 }

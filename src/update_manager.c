@@ -36,3 +36,8 @@ void update_manager_update()
         tmp->update(tmp->self);
     }   
 }
+
+void update_manager_destroy()
+{
+    aiv_vector_destroy(&updatable_items);
+}

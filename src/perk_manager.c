@@ -8,6 +8,8 @@
 #include "draw_manager.h"
 aiv_list_t perk_pools[perk_LAST];
 float next_spawn_perks;
+static perk_t* all_perks[perk_LAST * PERK_POOL_SIZE];
+static size_t all_perks_count = 0;
 static perk_t* create_perk(perk_type_t type)
 {
     perk_t* perk = (perk_t*)malloc(sizeof(perk_t));
@@ -96,4 +98,14 @@ void perk_manager_restore(perk_t* perk)
 void perk_manager_reset()
 {
     next_spawn_perks = random_float_range(4.0f, 8.0f);
+}
+
+void perk_manager_destroy()
+{
+    for (size_t i = 0; i < all_perks_count; ++i)
+        free(all_perks[i]);
+    all_perks_count = 0;
+
+    for (size_t i = 0; i < perk_LAST; ++i)
+        aiv_list_destroy(&perk_pools[i]);
 }

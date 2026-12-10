@@ -13,5 +13,5 @@ void draw_manager_init();
 void draw_manager_add(void* self, draw_function draw);
 void draw_manager_remove(void* self);
 void draw_manager_draw();
-
+void draw_manager_destroy();
 #endif //DRAW_MANAGER

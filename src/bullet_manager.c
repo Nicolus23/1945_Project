@@ -7,7 +7,8 @@
 #include "physic_manager.h"
 #include "draw_manager.h"
 aiv_list_t bullet_pools[bullet_LAST];
-
+static bullet_t* all_bullets[bullet_LAST * POOL_SIZE];
+static size_t all_bullets_count = 0;
 static bullet_t* bullet_create(bullet_type_t type)
 {
     bullet_t* bullet = malloc(sizeof(bullet_t));
@@ -62,6 +63,7 @@ static bullet_t* bullet_create(bullet_type_t type)
     }
     bullet->collider.position = &bullet->position;
     bullet->collider.size = (Vector2){bullet->frame_rec.width, bullet->frame_rec.height};
+    all_bullets[all_bullets_count++] = bullet;
     return bullet;
 }
 
@@ -103,4 +105,12 @@ void bullet_manager_restore(bullet_t* bullet)
     aiv_list_add(&bullet_pools[bullet->type], bullet); 
 }
 
+void bullet_manager_destroy()
+{
+    for (size_t i = 0; i < all_bullets_count; ++i)
+        free(all_bullets[i]);              
+    all_bullets_count = 0;
 
+    for (size_t i = 0; i < bullet_LAST; ++i)
+        aiv_list_destroy(&bullet_pools[i]);   
+}

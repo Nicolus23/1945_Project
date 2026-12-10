@@ -14,5 +14,5 @@ void update_manager_add(void* self, update_function update);
 void update_manager_remove(void* self);
 void update_manager_update();
 void update_manager_check_collisions();
-
+void update_manager_destroy();
 #endif //UPDATE_MANAGER

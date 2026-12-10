@@ -35,3 +35,7 @@ void draw_manager_draw()
     }
 }
 
+void draw_manager_destroy()
+{
+    aiv_vector_destroy(&drawable_items);
+}
