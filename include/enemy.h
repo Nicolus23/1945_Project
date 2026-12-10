@@ -7,7 +7,7 @@
 
 typedef enum enemy_type
 {
-    enemy_standard, enemy_double_fire, enemy_kamikaze, enemy_LAST
+    enemy_standard, enemy_double_fire, enemy_kamikaze, enemy_zig_zag, enemy_LAST
 }enemy_type_t;
 
 typedef struct enemy
@@ -29,6 +29,10 @@ typedef struct enemy
     float next_shoot;
     float fire_rate;
     float rotation;
+    float zig_zag_amplitude;
+    float zig_zag_frequency;
+    float zig_zag_time;
+    float zig_zag_base_x;
     bool is_active;
     bool hit;
     bool is_diving;

@@ -18,7 +18,7 @@ void enemy_reset(enemy_t* enemy)
         case enemy_standard:
         enemy->direction = (Vector2){0.0f, 1.0f};
         enemy->energy = 10;
-        enemy->next_shoot = random_float_range(1.0f , 2.5f);
+        enemy->next_shoot = random_float_range(0.5f, 2.0f);
         break;
         
         case enemy_double_fire:
@@ -32,6 +32,14 @@ void enemy_reset(enemy_t* enemy)
         enemy->energy = 10;
         break;
         
+        case enemy_zig_zag:
+        enemy->direction = (Vector2){0.0f, 1.0f};
+        enemy->energy = 10;
+        enemy->next_shoot = random_float_range(0.5f, 2.0f);
+        enemy->zig_zag_time = 0.0f;
+        enemy->position.x = random_float_range(enemy->zig_zag_amplitude, SCREEN_WIDTH - enemy->frame_rec.width - enemy->zig_zag_amplitude);
+        enemy->zig_zag_base_x = enemy->position.x;
+        break;
         default:
         break;
     }
@@ -58,12 +66,19 @@ static void kamikaze_update(enemy_t* enemy)
     enemy->rotation = atan2f(enemy->direction.y, enemy->direction.x) * RAD2DEG - 90.0f;
     enemy->is_diving = true; 
 }
-
+static void enemy_zig_zag_update(enemy_t* enemy)
+{
+    enemy->zig_zag_time += GetFrameTime();
+    enemy->position.x = enemy->zig_zag_base_x + enemy->zig_zag_amplitude * sinf(enemy->zig_zag_frequency * enemy->zig_zag_time);
+}
 void enemy_update(enemy_t* enemy)
 {
     if(enemy->type == enemy_kamikaze) kamikaze_update(enemy);
     
     enemy->position = Vector2Add(enemy->position, Vector2Scale(enemy->velocity, GetFrameTime()));
+    
+    if(enemy->type == enemy_zig_zag) enemy_zig_zag_update(enemy);
+    
     if (enemy->position.y >= SCREEN_HEIGHT || enemy->position.x + enemy->frame_rec.width < 0 || enemy->position.x >= SCREEN_WIDTH)
     {
         enemy_manager_restore(enemy);
@@ -112,6 +127,7 @@ void enemy_shoot(enemy_t* enemy)
     switch (enemy->type)
     {
         case enemy_standard:
+        case enemy_zig_zag:
             bullet = bullet_manager_get(bullet_enemy);
             if (bullet)
             {
@@ -174,6 +190,7 @@ void enemy_check_shoot(enemy_t* enemy)
         switch (enemy->type)
         {
             case enemy_standard:
+            case enemy_zig_zag:
                 enemy->next_shoot = random_float_range(1.0f, 2.5f);
                 break;
             case enemy_double_fire:

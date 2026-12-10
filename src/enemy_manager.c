@@ -70,6 +70,20 @@ static enemy_t* enemy_create(enemy_type_t type)
             enemy->fire_rate = 0.0f;
             enemy->collider.size = (Vector2){enemy->frame_rec.width, enemy->frame_rec.height};
             break;
+        case enemy_zig_zag:
+            enemy->frame_rec = (Rectangle){4.0f, 103.0f, 32.0f, 32.0f};
+            enemy->position = (Vector2){0};
+            enemy->direction = (Vector2){0};
+            enemy->velocity = (Vector2){0};
+            enemy->speed = 90.0f;
+            enemy->energy = 10.0f;
+            enemy->next_shoot = 0.0f;
+            enemy->points = 75;
+            enemy->fire_rate = 0.0f;
+            enemy->zig_zag_amplitude = 80.0f;
+            enemy->zig_zag_frequency = 3.0f;
+            enemy->collider.size = (Vector2){enemy->frame_rec.width, enemy->frame_rec.height};
+            break;
         default:
             break;
     }
@@ -112,7 +126,7 @@ void enemy_manager_update()
     if (next_spawn <= 0)
     {
         enemy_manager_reset();
-        enemy_t* enemy = enemy_manager_get(GetRandomValue(0, 2));
+        enemy_t* enemy = enemy_manager_get(GetRandomValue(0, 3));
     }
 }
 
