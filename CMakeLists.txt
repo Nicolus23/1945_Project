@@ -8,11 +8,13 @@ target_include_directories(1945_APP PRIVATE include)
 
 
 target_link_directories(1945_APP PRIVATE lib)
-target_link_directories(1945_APP PRIVATE raylibdll)
+target_link_libraries(1945_APP PRIVATE raylibdll aiv-collections)
 
 add_custom_command(TARGET 1945_APP POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        ${CMAKE_SOURCE_DIR}/lib/raylib.dll $<TARGET_FILE_DIR:1945_APP>
+        ${CMAKE_SOURCE_DIR}/lib/raylib.dll 
+        ${CMAKE_SOURCE_DIR}/lib/aiv-collections.dll
+        $<TARGET_FILE_DIR:1945_APP>
 )
 
 add_custom_command(TARGET 1945_APP POST_BUILD
